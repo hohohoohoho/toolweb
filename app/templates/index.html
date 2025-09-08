@@ -1,0 +1,32 @@
+<!-- app/templates/index.html -->
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>{{ title or "Tool 수리상태 모니터링" }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/tool.css">
+</head>
+<body>
+  <!-- 상단 툴바 -->
+  <div class="toolbar">
+    <a class="btn" href="/logs">로그 조회</a>
+    <!--
+    <button id="btnExportCSV">CSV 내보내기</button>
+    <button id="btnExportTXT">TXT 내보내기</button>
+    -->
+    <div class="stats"></div>
+  </div>
+
+  <!-- 보드 컨테이너 -->
+  <div id="boardShell" class="board-shell">
+    <div id="gridWrapper" class="grid-wrapper" data-built="0">
+      <!-- tool.js 가 자동 렌더 -->
+    </div>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/tool.js"></script>
+</body>
+</html>

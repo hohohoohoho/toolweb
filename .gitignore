@@ -1,0 +1,65 @@
+﻿# ---- Python 기본 ----
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.eggs/
+*.egg
+
+# ---- 가상환경 ----
+.venv/
+venv/
+ENV/
+env/
+
+# ---- OS/에디터 ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ---- 로그/임시 ----
+*.log
+logs/
+tmp/
+temp/
+*.pid
+
+# ---- 테스트/툴링 ----
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ---- Jupyter ----
+.ipynb_checkpoints/
+
+# ---- 빌드/배포 산출물 ----
+build/
+dist/
+wheelhouse/
+*.whl
+
+# ---- Flask 전용 ----
+# 개발용 인스턴스 디렉토리(비밀키/로컬 DB/설정이 들어감)
+instance/
+
+# 환경변수 파일(비밀)
+.env
+.env.*
+
+# ---- SQLite/로컬 DB ----
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# ---- Node(향후 쓸 수도 있어 대비) ----
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock

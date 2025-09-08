@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title or "mysite" }}</title>
+
+  <!-- 최소 공용 스타일(여백만 정리) -->
+  <style>
+    :root { --border:#e5e7eb; }
+    html,body{margin:0}
+    header{padding:8px 12px;border-bottom:1px solid var(--border)}
+    main{padding:0}
+  </style>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header>
+    <h1 style="margin:0;font-size:20px;font-weight:700;">머신상태 모니터링</h1>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,202 @@
+/* ===============================
+   Tool 상태판 전용 스타일 (tool.css)
+   =============================== */
+
+:root{
+  --idle-bg: limegreen; --idle-fg:#111;
+  --noplanned-bg:#999;  --noplanned-fg:#fff;
+  --repair-bg:#ff9204;  --repair-fg:#111;
+  --done-bg: rgb(0,162,255); --done-fg:#fff;
+  --border:#ccc;
+
+  /* 레이아웃 변수 (JS가 바꿉니다) */
+  --cols: 3;          /* 열 개수 */
+  --zone-w: 520px;    /* 각 구역(카드)의 기준 폭 */
+}
+
+*{box-sizing:border-box}
+html,body{
+  height:100%;
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,'Noto Sans',sans-serif;
+  overflow:hidden; /* 스크롤 없이 한 화면에 맞춤 */
+}
+
+/* 상단 툴바 */
+.toolbar{
+  display:flex; gap:8px; align-items:center;
+  padding:8px 12px;
+  border-bottom:1px solid var(--border);
+  background:#f8f9fa;
+}
+.toolbar button{
+  padding:8px 12px;
+  border:1px solid #ddd;
+  border-radius:8px;
+  background:#fff;
+  cursor:pointer;
+}
+.toolbar .stats{ margin-left:auto; font-size:12px; color:#666 }
+
+/* 보이는 캔버스(툴바 아래) */
+.board-shell{
+  position:relative;
+  height: calc(100vh - 56px); /* 헤더/툴바 제외 높이(필요시 수치 조정) */
+  width: 100vw;
+  overflow:hidden;            /* 외부 스크롤 숨김 */
+}
+
+/* === 전체 보드(자연 크기) ===
+   - 각 카드 높이는 내용에 따라 자동
+   - inline-grid로 scrollWidth/Height 정확 측정
+   - 열 수/폭은 CSS 변수로 제어 (JS가 최적값을 탐색) */
+.grid-wrapper{
+  display: inline-grid;
+  grid-template-columns: repeat(var(--cols), var(--zone-w));
+  grid-auto-rows: auto;
+  align-items: start;
+  align-content: start;
+  gap: 8px;
+  padding: 8px 12px;
+  background:#fff;
+}
+
+/* 구역 카드 */
+.zone{
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:8px;
+  background:#fff;
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:0;
+  overflow: visible;          /* 내부 잘림 방지 */
+}
+.zone-title{
+  font-weight:700;
+  margin-bottom:6px;
+  font-size:clamp(12px,1.2vw,18px);
+  text-align:left;
+}
+
+/* 구역 내부 버튼 그리드 */
+.button-container{
+  flex:1;
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  gap:6px;
+  min-height:0;
+  overflow: visible;
+}
+
+/* 머신 버튼 */
+.machine-button{
+  appearance:none; -webkit-appearance:none;
+  background:transparent;                 /* 상태 클래스가 배경을 채움 */
+  border:1px solid rgba(0,0,0,.08);
+  border-radius:6px;
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  text-align:center;
+
+  padding:6px 4px;
+  min-height:44px;
+  cursor:pointer;
+  user-select:none;
+
+  font-size:clamp(10px,.85vw,14px);
+  transition:background-color .15s,color .15s,transform .12s,box-shadow .2s;
+}
+.machine-button:focus{ outline:none; box-shadow:0 0 0 2px rgba(0,0,0,.08) }
+.machine-button:active{ transform:scale(.99) }
+
+/* 상태색 */
+.state-idle{ background:var(--idle-bg); color:var(--idle-fg) }
+.state-noplanned{ background:var(--noplanned-bg); color:var(--noplanned-fg) }
+.state-repair{ background:var(--repair-bg); color:var(--repair-fg) }
+.state-done{ background:var(--done-bg); color:var(--done-fg) }
+
+/* 완료 이펙트(선택) */
+@keyframes doneFlash{
+  0%{transform:scale(1);filter:brightness(1)}
+  40%{transform:scale(1.06);filter:brightness(1.15)}
+  60%{transform:scale(1.02);filter:brightness(1.08)}
+  100%{transform:scale(1);filter:brightness(1)}
+}
+.state-done{ animation:doneFlash 1.6s ease-in-out infinite }
+
+.btn-label{ line-height:1.1; font-weight:600 }
+.btn-subtime{
+  line-height:1.1;
+  opacity:.9;
+  visibility:hidden;          /* state-done에서 표시 */
+  font-size:clamp(10px,.75vw,13px);
+}
+.board-shell.scroll-mode {
+  overflow-y: auto;              /* 필요할 때만 세로 스크롤 */
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  /* 모바일에서 더 부드럽게 */
+  -webkit-overflow-scrolling: touch;
+}
+/* ===== 상태 선택 모달 ===== */
+.state-modal-backdrop{
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.35);
+  display: none; /* open 시 block */
+  align-items: center; justify-content: center;
+  z-index: 9999;
+}
+.state-modal-backdrop.open{ display: flex; }
+
+.state-modal{
+  width: min(440px, 92vw);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  border: 1px solid #e5e7eb;
+  padding: 16px;
+}
+
+.state-modal h3{
+  margin: 0 0 12px 0;
+  font-size: 18px;
+}
+
+.state-list{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.state-option{
+  display: flex; align-items: center; gap: 8px;
+  border: 1px solid #e5e7eb; border-radius: 10px;
+  padding: 10px 12px; cursor: pointer;
+  user-select: none; background: #fff;
+}
+.state-option input{ margin: 0; }
+.state-option .swatch{
+  width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.1);
+}
+.swatch-idle{ background: var(--idle-bg); }
+.swatch-noplanned{ background: var(--noplanned-bg); }
+.swatch-repair{ background: var(--repair-bg); }
+.swatch-done{ background: var(--done-bg); }
+
+.state-modal .actions{
+  display: flex; gap: 8px; justify-content: flex-end;
+}
+.state-modal button{
+  padding: 8px 12px;
+  border: 1px solid #d1d5db; border-radius: 8px;
+  background: #fff; cursor: pointer;
+}
+.state-modal .btn-primary{
+  background: #111827; color: #fff; border-color: #111827;
+}

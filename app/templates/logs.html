@@ -1,0 +1,116 @@
+<!-- app/templates/logs.html -->
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>{{ title or "정비 이력 조회" }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,'Noto Sans',sans-serif;margin:16px}
+    header{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+    header .spacer{flex:1}
+    button,a.btn{
+      display:inline-block;padding:8px 12px;border:1px solid #ddd;border-radius:8px;background:#fff;
+      text-decoration:none;color:#111;cursor:pointer
+    }
+    table{width:100%;border-collapse:collapse}
+    th,td{border:1px solid #eee;padding:8px 10px;text-align:left;font-size:14px}
+    th{background:#f8f9fa}
+    .muted{color:#666}
+    .pagination{margin-top:12px;display:flex;gap:6px;align-items:center}
+    .pagination a{padding:6px 10px;border:1px solid #ddd;border-radius:6px;text-decoration:none;color:#111;background:#fff}
+    .pagination .cur{padding:6px 10px;border:1px solid #111;border-radius:6px;background:#111;color:#fff}
+  </style>
+</head>
+<body>
+  <header>
+    <a class="btn" href="/">← 모니터링 보드</a>
+    <div class="spacer"></div>
+    <a class="btn" href="/export/csv">CSV 내보내기</a>
+    <a class="btn" href="/export/txt">TXT 내보내기</a>
+    <button id="btnClearAll" class="btn" title="모든 로그를 삭제합니다">내역 전체 삭제</button>
+  </header>
+
+  <h2 style="margin:8px 0 12px">{{ title or "정비 이력 조회" }}</h2>
+  <div class="muted" style="margin-bottom:8px">
+    총 {{ total }}건 · 페이지 {{ page }} / {{ pages }} (페이지당 {{ per_page }}건)
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:80px">ID</th>
+        <th style="width:80px">Zone</th>
+        <th style="width:160px">Machine</th>
+        <th style="width:200px">정비완료(KST)</th>
+        <th style="width:200px">가동복귀(KST)</th>
+        <th style="width:140px">소요(초)</th>
+        <th style="width:120px">소요(H:MM:SS)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% if rows %}
+        {% for r in rows %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td>{{ r.zone or "" }}</td>
+            <td>{{ r.machine_id or "" }}</td>
+            <td>{{ r.done_at_kst or "" }}</td>
+            <td>{{ r.back_to_idle_kst or "" }}</td>
+            <td>{{ r.duration_sec or 0 }}</td>
+            <td>
+              {% set sec = (r.duration_sec or 0) %}
+              {% set h = sec // 3600 %}
+              {% set m = (sec % 3600) // 60 %}
+              {% set s = sec % 60 %}
+              {% if h > 0 %}
+                {{ "%d:%02d:%02d" % (h, m, s) }}
+              {% else %}
+                {{ "%d:%02d" % (m, s) }}
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr><td colspan="7" class="muted">표시할 로그가 없습니다.</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+
+  {% if pages > 1 %}
+  <nav class="pagination">
+    {% if page > 1 %}
+      <a href="/logs?page=1">« 처음</a>
+      <a href="/logs?page={{ page-1 }}">‹ 이전</a>
+    {% endif %}
+    <span class="cur">{{ page }}</span>
+    {% if page < pages %}
+      <a href="/logs?page={{ page+1 }}">다음 ›</a>
+      <a href="/logs?page={{ pages }}">마지막 »</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  <script>
+  (function(){
+    const btn = document.getElementById('btnClearAll');
+    if(!btn) return;
+    btn.addEventListener('click', async () => {
+      if(!confirm('정말 모든 정비 이력을 삭제할까요?\n이 작업은 되돌릴 수 없습니다.')) return;
+      try{
+        const r = await fetch('/api/logs/clear', { method:'POST' });
+        const j = await r.json();
+        if(j && j.ok){
+          alert((j.deleted||0) + '건 삭제되었습니다.');
+          location.reload();
+        }else{
+          alert('삭제에 실패했습니다: ' + (j && j.error ? j.error : '알 수 없는 오류'));
+        }
+      }catch(e){
+        alert('요청 중 오류가 발생했습니다.');
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
