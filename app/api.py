@@ -24,7 +24,7 @@ def get_status():
     rows = Machine.query.order_by(Machine.zone.asc(), Machine.id.asc()).all()
     machines = []
     for m in rows:
-        state = m.state if m.state in {"idle","noplanned","repair","done"} else "idle"
+        state = m.state if m.state in {"idle","noplanned","repair","done","otherstop"} else "idle"
         machines.append({
             "id": m.id,
             "zone": m.zone,
@@ -40,7 +40,7 @@ def update_state():
     mid = j.get("machine_id")
     nxt = j.get("next_state")
 
-    if not mid or nxt not in {"idle", "noplanned", "repair", "done"}:
+    if not mid or nxt not in {"idle", "noplanned", "repair", "done","otherstop"}:
         return jsonify({"ok": False, "error": "invalid parameters"}), 400
 
     m = Machine.query.get(mid)
