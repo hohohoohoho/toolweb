@@ -5,6 +5,7 @@
 :root{
   --idle-bg: limegreen; --idle-fg:#111;
   --noplanned-bg:#999;  --noplanned-fg:#fff;
+  --otherstop-bg:#8b5cf6; --otherstop-fg:#fff;  /* ★ 기타정지 추가 (보라) */
   --repair-bg:#ff9204;  --repair-fg:#111;
   --done-bg: rgb(0,162,255); --done-fg:#fff;
   --border:#ccc;
@@ -46,10 +47,7 @@ html,body{
   overflow:hidden;            /* 외부 스크롤 숨김 */
 }
 
-/* === 전체 보드(자연 크기) ===
-   - 각 카드 높이는 내용에 따라 자동
-   - inline-grid로 scrollWidth/Height 정확 측정
-   - 열 수/폭은 CSS 변수로 제어 (JS가 최적값을 탐색) */
+/* === 전체 보드(자연 크기) === */
 .grid-wrapper{
   display: inline-grid;
   grid-template-columns: repeat(var(--cols), var(--zone-w));
@@ -118,6 +116,7 @@ html,body{
 /* 상태색 */
 .state-idle{ background:var(--idle-bg); color:var(--idle-fg) }
 .state-noplanned{ background:var(--noplanned-bg); color:var(--noplanned-fg) }
+.state-otherstop{ background:var(--otherstop-bg); color:var(--otherstop-fg) } /* ★ 기타정지 */
 .state-repair{ background:var(--repair-bg); color:var(--repair-fg) }
 .state-done{ background:var(--done-bg); color:var(--done-fg) }
 
@@ -141,9 +140,9 @@ html,body{
   overflow-y: auto;              /* 필요할 때만 세로 스크롤 */
   overflow-x: hidden;
   overscroll-behavior: contain;
-  /* 모바일에서 더 부드럽게 */
   -webkit-overflow-scrolling: touch;
 }
+
 /* ===== 상태 선택 모달 ===== */
 .state-modal-backdrop{
   position: fixed; inset: 0;
@@ -186,6 +185,7 @@ html,body{
 }
 .swatch-idle{ background: var(--idle-bg); }
 .swatch-noplanned{ background: var(--noplanned-bg); }
+.swatch-otherstop{ background: var(--otherstop-bg); } /* ★ 기타정지 */
 .swatch-repair{ background: var(--repair-bg); }
 .swatch-done{ background: var(--done-bg); }
 

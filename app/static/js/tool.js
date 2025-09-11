@@ -4,10 +4,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const grid  = document.getElementById('gridWrapper');
 
   /* ================= 공통 유틸 ================= */
-  const STATES = ['idle','noplanned','repair','done'];
+  // ★ 상태 추가: otherstop(기타정지)
+  const STATES = ['idle','noplanned','otherstop','repair','done'];
 
   function labelFor(id, s){
-    if (s==='noplanned') return `${id} 계획정비`;
+    if (s==='noplanned') return `${id} 계획정지`;
+    if (s==='otherstop') return `${id} 기타정지`;   // ★ 추가
     if (s==='repair')    return `${id} 정비중`;
     if (s==='done')      return `${id} 정비완료`;
     return id; // idle
@@ -25,13 +27,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function applyState(btn, state, id, doneAtMs){
-    const VALID = ['idle','noplanned','repair','done'];
+    // ★ 유효성 목록에 otherstop 추가
+    const VALID = ['idle','noplanned','otherstop','repair','done'];
     if (!VALID.includes(state)) state = 'idle';
 
     btn.dataset.state    = state;
     btn.dataset.doneAtMs = doneAtMs || '';
 
-    btn.classList.remove('state-idle','state-noplanned','state-repair','state-done');
+    // ★ 클래스 제거/추가에 state-otherstop 포함
+    btn.classList.remove('state-idle','state-noplanned','state-otherstop','state-repair','state-done');
     btn.classList.add(`state-${state}`);
 
     btn.querySelector('.btn-label').textContent = labelFor(id, state);
@@ -78,7 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="state-list">
             ${[
               ['idle','가동중'],
-              ['noplanned','계획정비'],
+              ['noplanned','계획정지'],
+              ['otherstop','기타정지'],   /* ★ 추가 */
               ['repair','정비중'],
               ['done','정비완료'],
             ].map(([val,label]) => `
@@ -280,7 +285,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // 클릭 → 상태 선택 모달
             btn.addEventListener('click', () => openStateModal(btn));
-            // 우클릭으로도 열고 싶다면 아래 주석 해제
             // btn.addEventListener('contextmenu', (e)=>{ e.preventDefault(); openStateModal(btn); });
 
             cont.appendChild(btn);
@@ -293,7 +297,6 @@ document.addEventListener('DOMContentLoaded', () => {
       requestAnimationFrame(fitToScreen);
     }catch(err){
       console.error('[status] 조회 실패:', err);
-      // 필요 시 사용자에게 알림:
       // alert('상태 조회에 실패했습니다. 잠시 후 다시 시도해 주세요.');
     }
   }
@@ -302,7 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
   fetchStatusAndRender();
   setInterval(fetchStatusAndRender, 10000);
 
-  // 내보내기 버튼
+  // (선택) 내보내기 버튼 – index.html에서 주석 처리 상태
   document.getElementById('btnExportCSV')?.addEventListener('click', () => {
     location.href = '/export/csv';
   });
